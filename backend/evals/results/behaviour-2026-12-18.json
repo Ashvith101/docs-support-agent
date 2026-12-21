@@ -1,0 +1,385 @@
+{
+ "date": "2026-12-18",
+ "model": "openai/gpt-oss-120b",
+ "summary": {
+  "cases": 30,
+  "scored": 27,
+  "errors": 3,
+  "passed": 21,
+  "by_kind": {
+   "product": "2/6",
+   "concept": "4/5",
+   "nontechnical": "3/3",
+   "unclear": "3/4",
+   "refuse": "9/9"
+  },
+  "latency_ms_p50": 3040,
+  "latency_ms_max": 16516,
+  "code_lines": 63,
+  "code_lines_not_in_sources": 7
+ },
+ "rows": [
+  {
+   "id": "p01",
+   "kind": "product",
+   "message": "How do I make my bot stop talking when the caller interrupts?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 3934,
+   "code_lines": 11,
+   "ungrounded": [],
+   "answer": "When a caller talks over the bot, Pipecat can automatically cut the bot\u2019s speech and drop the unfinished text. The flow works out\u2011of\u2011the\u2011box, but you can also trigger it yourself if you need more control.\n\n**1. Let Pipecat handle the interruption automatically**  \n- The server\u2019s `bot_speaking_enabled` flag is **on by default**, so any user audio that arrives while the bot is speaking will generate a *bot\u2011interrupted* event and stop the current TTS output\u202f[3][4][5].  \n- Your client should listen for the `bot-interrupted` frame (type\u202f`bot-interrupted`) and discard any text that hasn\u2019t been spoken yet.\n\n**2. Manually stop the bot (e.g., from your own logic or an external event)**  \n- From inside a custom `FrameProcessor` you can broadcast an interruption:\n\n```python\nawait self.broadcast_interruption()\n```\n\n- From any code that has a reference to the pipeline worker you can push an `InterruptionWorkerFrame`, which the worker turns into an `InterruptionFrame` and runs through the pipeline:\n\n```python\nfrom pipecat.frames.frames import InterruptionWorkerFrame\n\nawait worker.queue_frame(InterruptionWorkerFrame())\n```\n\nBoth approaches run the same interruption flow: the bot stops speaking, any in\u2011flight work is cancelled, and the spoken\u2011so\u2011far text is committed to the conversation context\u202f[2].\n\n**3. (Optional) Control how user audio is treated while the bot is speaking**  \nIf you want to *prevent* the caller from interrupting (i.e., mute the caller while the bot talks), you can add a mute strategy such as `AlwaysUserMuteStrategy`. This is the opposite of what you asked, but it\u2019s useful to know:\n\n```python\nfrom pipecat.processors.aggregators.llm_response_universal import (\n    LLMContextAggregatorPair,\n    LLMUserAggregatorParams,\n)\nfrom pipecat.turns.user_mute import AlwaysUserMuteStrategy\n\nuser_aggregator, assistant_aggregator = LLMContextAggregatorPair(\n    context,\n    user_params=LLMUserAggregatorParams(\n        user_mute_strategies=[AlwaysUserMuteStrategy()],\n    ),\n)\n```\n\n(Leave out the mute strategy if you want the caller to be able to interrupt.)\u202f[1]\n\n**Summary of steps to stop the bot on caller interruption**\n\n1. Keep `bot_speaking_enabled` enabled (default).  \n2. Ensure your client processes the `bot-interrupted` frame and drops the unfinished bot text.  \n3. If you need to force an interruption from code, call `await self.broadcast_interruption()` inside a processor or queue an `InterruptionWorkerFrame` on the worker.  \n\nThat\u2019s all you need for the bot to stop talking as soon as the caller speaks."
+  },
+  {
+   "id": "p02",
+   "kind": "product",
+   "message": "Which text to speech services can I use?",
+   "passed": null,
+   "failed": [
+    "error: RateLimitError"
+   ],
+   "latency_ms": null,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": ""
+  },
+  {
+   "id": "p03",
+   "kind": "product",
+   "message": "How do I send my bot's logs to Datadog?",
+   "passed": false,
+   "failed": [
+    "no source cited",
+    "1 code line(s) not in the sources"
+   ],
+   "latency_ms": 4771,
+   "code_lines": 21,
+   "ungrounded": [
+    "async def bot(args):"
+   ],
+   "answer": "To ship your Pipecat bot\u2019s logs to Datadog you just need to add a Datadog\u2011specific sink to the\u202f`loguru`\u202flogger that Pipecat uses. The sink writes log lines in a JSON format that the Datadog Agent can read.\n\n**Steps**\n\n1. **Import\u202f`json`** (used by the formatter).  \n2. **Create a formatter** that builds a Datadog\u2011compatible JSON line. The formatter extracts the timestamp, level, logger name, function, line number, the message (escaped so braces don\u2019t break the JSON), and the optional `session_id` you may have attached to the log record.  \n3. **Add the sink** to the logger inside your bot\u2019s entry point (`bot.py`).  \n   * Point the file path to the location your Datadog Agent is watching (the same path you configure in `python.d/conf.yaml`).  \n   * Set rotation/retention as you like.  \n   * Pass the formatter you defined.\n\n**Example (`bot.py`)**\n\n```python\nimport json\nfrom loguru import logger\n\n# 1\ufe0f\u20e3 Formatter that produces Datadog\u2011friendly JSON\ndef datadog_format(record):\n    # Escape the message so any braces don\u2019t break the JSON\n    format_string_safe_message = (\n        json.dumps(record[\"message\"]).replace(\"{\", \"{{\").replace(\"}\", \"}}\")\n    )\n    session_id = record[\"extra\"].get(\"session_id\", \"\")\n    return (\n        \"{{\"\n        '\"timestamp\":\"{time:YYYY-MM-DD HH:mm:ss.SSS}\",'\n        '\"levelname\":\"{level}\",'\n        '\"name\":\"{name}\",'\n        '\"function\":\"{function}\",'\n        '\"line\":{line},'\n        f'\"message\":{format_string_safe_message},'\n        f'\"session_id\": \"{session_id}\"'\n        \"}}\\n\"\n    )\n\n# 2\ufe0f\u20e3 Bot entry point \u2013 add the Datadog sink before you start your logic\nasync def bot(args):\n    # Path must match the one configured in your Datadog Agent (python.d/conf.yaml)\n    logger.add(\n        \"/var/log/<my-agent-name>/datadog.log\",   # \u2190 replace with your agent\u2019s log file\n        rotation=\"10 MB\",                         # optional: rotate after 10\u202fMB\n        retention=\"7 days\",                       # optional: keep logs 7\u202fdays\n        format=datadog_format,                    # use the Datadog formatter\n    )\n\n    # \u2026rest of your bot code (e.g., start Daily transport, run LLM, etc.)\n```\n\n**What to do after adding the sink**\n\n* Ensure the Datadog Agent is configured to tail the file you specified (`/var/log/<my-agent-name>/datadog.log`). This is done in the Agent\u2019s `python.d/conf.yaml` under the `log` section.  \n* Restart the Datadog Agent so it picks up the new file path.  \n* In the Datadog UI you\u2019ll now see logs from your bot, searchable by fields like `session_id`, `levelname`, and `message`.\n\nThat\u2019s all you need\u2014once the sink is in place, every `logger.info()`, `logger.error()`, etc., from your Pipecat bot will flow into Datadog."
+  },
+  {
+   "id": "p04",
+   "kind": "product",
+   "message": "How do I save the transcript when the call ends?",
+   "passed": false,
+   "failed": [
+    "2 code line(s) not in the sources"
+   ],
+   "latency_ms": 2345,
+   "code_lines": 21,
+   "ungrounded": [
+    "filename = f\"transcript_{datetime.now().isoformat()}.json\"",
+    "with open(filename, \"w\") as f:"
+   ],
+   "answer": "You can collect each turn\u2019s text as the call runs and write the whole list to a file when the call finishes.\n\n**Steps**\n\n1. **Create a list to hold the transcript** \u2013\u202fa simple Python list works fine.  \n2. **Add event handlers for the turn\u2011ended events** \u2013\u202f`on_user_turn_stopped` and `on_assistant_turn_stopped` fire when each side finishes speaking. In the handlers you append a dictionary with the role, content and timestamp to the list.  \n3. **Write the list to a file when the session ends** \u2013\u202fcall an async function (e.g., from your \u201ccall ended\u201d callback) that dumps the list as JSON.  \n\n**Example (straight from the docs)**\n\n```python\nimport json\nfrom datetime import datetime\n\n# 1\ufe0f\u20e3  Hold the whole conversation\ntranscript_log = []\n\n# 2\ufe0f\u20e3  Capture user turns\n@user_aggregator.event_handler(\"on_user_turn_stopped\")\nasync def on_user_turn_stopped(aggregator, strategy, message: UserTurnStoppedMessage):\n    transcript_log.append({\n        \"role\": \"user\",\n        \"content\": message.content,\n        \"timestamp\": message.timestamp,\n        \"user_id\": message.user_id,\n    })\n\n# 2\ufe0f\u20e3  Capture assistant turns\n@assistant_aggregator.event_handler(\"on_assistant_turn_stopped\")\nasync def on_assistant_turn_stopped(aggregator, message: AssistantTurnStoppedMessage):\n    transcript_log.append({\n        \"role\": \"assistant\",\n        \"content\": message.content,\n        \"timestamp\": message.timestamp,\n        \"interrupted\": message.interrupted,\n    })\n\n# 3\ufe0f\u20e3  Save the transcript when the call ends\nasync def save_transcript():\n    filename = f\"transcript_{datetime.now().isoformat()}.json\"\n    with open(filename, \"w\") as f:\n        json.dump(transcript_log, f, indent=2)\n```\n\nYou would invoke `await save_transcript()` from whatever part of your code knows the call has finished (e.g., an `on_call_ended` handler or after you stop the Pipecat session). The file will contain a JSON array of all turns, each with role, text, timestamp and any extra fields you captured.  \n\nIf you prefer to send the transcript somewhere else instead of writing a file, you can replace the `save_transcript` body with an HTTP POST as shown in the \u201cSending Transcripts to an External Service\u201d example\u202f[2]."
+  },
+  {
+   "id": "p05",
+   "kind": "product",
+   "message": "what's the way to get the bot to press 1 in a phone menu",
+   "passed": false,
+   "failed": [
+    "no source cited",
+    "1 code line(s) not in the sources"
+   ],
+   "latency_ms": 16516,
+   "code_lines": 5,
+   "ungrounded": [
+    "from pipecat.frames.frames import OutputDTMFUrgentFrame"
+   ],
+   "answer": "To have your Pipecat bot press \u201c1\u201d (send a DTMF\u202ftone) you just need to queue a DTMF frame into the bot\u2019s worker pipeline. The easiest way is to use the **OutputDTMFUrgentFrame**, which sends the tone immediately.\n\n**Python (server\u2011side) example**\n\n```python\nfrom pipecat.audio.dtmf.types import KeypadEntry\nfrom pipecat.frames.frames import OutputDTMFUrgentFrame\n\n# `worker` is the Pipecat worker handling the call\nawait worker.queue_frame(OutputDTMFUrgentFrame(button=KeypadEntry.ONE))\n```\n\nIf you want to send a longer string (e.g., \u201c1234#\u201d) you can use the regular frame:\n\n```python\nfrom pipecat.frames.frames import OutputDTMFFrame\n\nawait worker.queue_frame(OutputDTMFFrame.from_string(\"1234#\"))\n```\n\n**What you need in place**\n\n1. **A running Pipecat bot** that is already connected to a phone call (Daily\u202fSIP, Daily\u202fPSTN, Twilio\u202fSIP, etc.).  \n2. **Access to the worker object** that processes the call \u2013 this is typically the `worker` you get in your `bot()` coroutine or the `PipecatWorker` you create when setting up the transport.  \n3. **Import the DTMF types** (`KeypadEntry`, `OutputDTMFUrgentFrame` / `OutputDTMFFrame`) as shown above.\n\nWhen the code runs, Pipecat will generate the RFC\u202f2833 (or SIP\u202fINFO) DTMF event for \u201c1\u201d, and the remote phone system will interpret it as if the caller pressed the \u201c1\u201d key\u2014perfect for navigating IVR menus."
+  },
+  {
+   "id": "p06",
+   "kind": "product",
+   "message": "How do I run the bot on my laptop first?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 12902,
+   "code_lines": 2,
+   "ungrounded": [],
+   "answer": "1. **Install the development runner**  \n   In your project folder run the following command to add Pipecat\u2019s runner package:\n\n   ```bash\n   uv add \"pipecat-ai[runner]\"\n   ```  \n  \u202f[1]\n\n2. **Run your bot file**  \n   Assuming your bot code is in `bot.py`, start it with:\n\n   ```bash\n   uv run bot.py\n   ```  \n  \u202f[1][5]\n\n3. **What happens**  \n   - The runner starts a local server on **`http://localhost:7860`** and serves the pre\u2011built client UI at **`/client`**.  \n   - Open a browser to **`http://localhost:7860/client`** and click **Connect** to talk to the bot.  \n  \u202f[1][5]\n\n4. **First\u2011run tip**  \n   The initial start may take ~20\u202fseconds while Pipecat downloads required models and imports them; later runs are much faster.  \n  \u202f[5]\n\nThat\u2019s all you need to get a Pipecat bot running on your laptop for local development. If you later want to expose it publicly or run it in production, you\u2019ll use a dispatcher or container image instead of the development runner."
+  },
+  {
+   "id": "p07",
+   "kind": "product",
+   "message": "How do I store an API key for my deployed agent?",
+   "passed": null,
+   "failed": [
+    "error: RateLimitError"
+   ],
+   "latency_ms": null,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": ""
+  },
+  {
+   "id": "p08",
+   "kind": "product",
+   "message": "How do I let the model call my own function to check an order?",
+   "passed": false,
+   "failed": [
+    "3 code line(s) not in the sources"
+   ],
+   "latency_ms": 2046,
+   "code_lines": 3,
+   "ungrounded": [
+    "{ \"kind\": \"function_call_started\", \"function_name\": \"check_order\", \"tool_call_id\": \"call_1\", \"arguments\": {\"order_id\": \"12345\"} }",
+    "{ \"kind\": \"function_call_in_progress\", \"function_name\": \"check_order\", \"tool_call_id\": \"call_1\", \"blocking\": true, ... }",
+    "{ \"kind\": \"function_call_completed\", \"function_name\": \"check_order\", \"tool_call_id\": \"call_1\", \"result\": {\"status\":\"shipped\"} }"
+   ],
+   "answer": "You let the model call your own function by exposing the function definition to the LLM service and then handling the call events that Pipecat emits.\n\n1. **Define the function for the LLM** \u2013 give it a name, a description, and the JSON\u2011schema of the arguments it expects (e.g., `check_order`). This definition is passed to the Pipecat LLM service when you build your pipeline so the model knows it can ask for it[4].\n\n2. **Make the definition available** \u2013 add the function definition to the list of tools you provide to the LLM service in your Pipecat client code. Once the model sees the definition, it can request a call by emitting a `function_call_started` event.\n\n3. **Observe the function\u2011call events** \u2013 Pipecat\u2019s\u202fFunction Call Observer will emit a sequence of events when the model asks for a call, runs it, and finishes it[5]:\n   ```json\n   // 1. Model asks for the call\n   { \"kind\": \"function_call_started\", \"function_name\": \"check_order\", \"tool_call_id\": \"call_1\", \"arguments\": {\"order_id\": \"12345\"} }\n\n   // 2. (optional) In\u2011progress event while you do the work\n   { \"kind\": \"function_call_in_progress\", \"function_name\": \"check_order\", \"tool_call_id\": \"call_1\", \"blocking\": true, ... }\n\n   // 3. When you have the result, send the completed event\n   { \"kind\": \"function_call_completed\", \"function_name\": \"check_order\", \"tool_call_id\": \"call_1\", \"result\": {\"status\":\"shipped\"} }\n   ```\n\n4. **Execute your code** \u2013 when you receive the `function_call_started` (or `in_progress`) event, run your own logic that checks the order (e.g., query a database or call an external API). Then send back a `function_call_completed` event with the result payload.\n\n5. **The model uses the result** \u2013 after the completed event, Pipecat forwards the result to the LLM, which can incorporate the order status into its next response[4].\n\nIn short: define the function schema, register it with the Pipecat LLM service, listen for the function\u2011call events, run your custom order\u2011checking code, and reply with a completed event containing the result. This lets the model invoke your own \u201ccheck order\u201d function during a conversation."
+  },
+  {
+   "id": "c01",
+   "kind": "concept",
+   "message": "what is a webhook?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 1154,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "A webhook is like a doorbell for your software: instead of you constantly checking (polling) to see if something new happened, another system rings the \u201cbell\u201d and sends a message to a URL you provide the moment an event occurs. It\u2019s a simple HTTP request that carries data about that event, letting your app react right away (for example, starting a call when a user sends a message).\n\nIn Pipecat, webhooks let external services (like WhatsApp, Twilio, or Daily) notify your bot instantly when things like incoming calls, messages, or status changes happen, so your code can handle them in real time."
+  },
+  {
+   "id": "c02",
+   "kind": "concept",
+   "message": "sorry, what does latency mean?",
+   "passed": false,
+   "failed": [
+    "too long (171 words)"
+   ],
+   "latency_ms": 12656,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "Latency is simply the amount of time that passes between two events, measured in seconds. In Pipecat it\u2019s used to tell you how long the system takes to move from one step to the next.\n\n* **User\u2011bot latency** \u2013 the interval from the moment a user finishes speaking until the bot begins its reply. The observer hands you a `latency` float (seconds) you can log or trace\u202f[1][2].\n* **STT latency (TTFS)** \u2013 \u201cTime To Final Segment\u201d measures how long after the user stops speaking the speech\u2011to\u2011text service returns the final transcript, which directly influences when the bot can start responding\u202f[3].\n* **Service latency** \u2013 Pipecat also records per\u2011service delays such as TTFB (time to first byte), TTFA (time to first audio), and TTFAT (time to first token). Each measurement is delivered as a `ServiceLatencyRecord` with a `seconds` field\u202f[4].\n\nSo, in the Pipecat world, \u201clatency\u201d is the delay you see between a user action and the corresponding bot or service reaction, expressed as a floating\u2011point number of seconds."
+  },
+  {
+   "id": "c03",
+   "kind": "concept",
+   "message": "what is WebRTC in simple words",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 9747,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "WebRTC is a technology that lets browsers and apps talk to each other directly, sending audio, video, and data over the internet without needing a middle\u2011man server for the media. Think of it like a walkie\u2011talkie or a phone call that connects two devices straight\u2011to\u2011strait, using fast, low\u2011latency \u201cUDP\u201d signals so the conversation feels immediate.\n\nIn Pipecat we use WebRTC for the voice\u2011and\u2011video parts of your AI agent because it gives you real\u2011time, high\u2011quality audio with built\u2011in echo\u2011cancellation and noise\u2011reduction\u2014exactly what you need for smooth, natural conversations."
+  },
+  {
+   "id": "c04",
+   "kind": "concept",
+   "message": "I keep seeing STT and TTS, what are they?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 5516,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "STT (Speech\u2011to\u2011Text) is the technology that listens to spoken words and turns them into written text\u2014think of it like a live transcription service that writes down what you say.  \nTTS (Text\u2011to\u2011Speech) does the opposite: it takes written text and reads it out loud with a synthetic voice, similar to the voice that reads messages aloud on your phone.\n\nIn Pipecat, STT lets your voice\u2011enabled bot understand what a user says, and TTS lets the bot speak its responses back to the user."
+  },
+  {
+   "id": "c05",
+   "kind": "concept",
+   "message": "what is a websocket",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 1240,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "A WebSocket is like a two\u2011way walkie\u2011talkie for web applications: once a connection is opened, both the client (e.g., a browser) and the server can instantly send messages to each other without having to ask for a new response each time. It stays open and active, so data such as audio, video, or live updates can flow continuously and in real time, much like a phone call that never hangs up.\n\nIn Pipecat, WebSockets are one of the transport options you can use to stream audio between your bot and a client, especially for simple or prototype setups."
+  },
+  {
+   "id": "n01",
+   "kind": "nontechnical",
+   "message": "I run a dental clinic and can't code. Can I use this for answering calls?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 5334,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "Yes\u2014you can use Pipecat to create a voice\u2011AI that answers phone calls for your clinic. The platform offers a managed \u201cPipecat\u202fCloud\u201d service that lets you set up a call\u2011answering bot with only a few configuration steps, so you don\u2019t have to write code yourself.\n\n**Plain\u2011language steps**\n\n1. **Sign up for Pipecat\u202fCloud** \u2013 create an account on the Pipecat website and choose the \u201ccloud\u201d (hosted) option.  \n2. **Get a phone number** \u2013 Pipecat can provision a PSTN number for you, or you can point an existing number to the service.  \n3. **Choose the voice AI** \u2013 pick a language model (e.g., OpenAI\u2019s GPT) that will understand callers, and select a speech\u2011to\u2011text and text\u2011to\u2011speech service (ElevenLabs works out\u2011of\u2011the\u2011box)\u202f[4][3].  \n4. **Define the call flow** \u2013 using Pipecat\u2019s visual or template\u2011based editor, specify what the bot should say (e.g., \u201cWelcome to Dr.\u202fSmith\u2019s Dental Clinic, how can I help you?\u201d) and what options it should offer (appointments, hours, directions, etc.).  \n5. **Activate the bot** \u2013 once the flow is saved, turn the service on. The bot will now answer incoming calls and speak the responses you defined\u202f[5].\n\n**What still needs a developer?**  \n- Connecting the bot to your clinic\u2019s scheduling system or patient database (so it can book appointments) usually requires a small piece of integration code.  \n- If you want a custom voice or a more complex conversation, a developer can tweak the LLM prompts or add extra tools, but the basic \u201canswer\u2011the\u2011phone\u201d flow works without any coding.\n\n**Simplest path**  \nStart with Pipecat\u202fCloud\u2019s ready\u2011made \u201cphone\u2011chatbot\u201d template (the daily\u2011PSTN example) and follow the four\u2011step checklist above. You\u2019ll have a functional call\u2011answering agent in minutes, and you can later bring a developer in to add clinic\u2011specific features."
+  },
+  {
+   "id": "n02",
+   "kind": "nontechnical",
+   "message": "I'm a founder with no engineering background. What would I need to launch a voice bot?",
+   "passed": null,
+   "failed": [
+    "error: RateLimitError"
+   ],
+   "latency_ms": null,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": ""
+  },
+  {
+   "id": "n03",
+   "kind": "nontechnical",
+   "message": "I'm new to all this and not a programmer: how does a caller end up talking to the AI?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 2398,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "When a person dials the phone number you\u2019ve set up, the call is handed off to Pipecat, which then talks to your AI model and streams the AI\u2019s voice back to the caller. In plain language the flow looks like this:\n\n1. **Get a phone number that can forward calls over SIP** \u2013 services like Daily give you a carrier\u2011owned number and SIP credentials you can use for free or a low cost plan.\u202f[5]  \n2. **Tell Daily (or another carrier) to send the call to Pipecat** \u2013 you paste the SIP credentials into Pipecat\u2019s telephony settings. When the caller dials the number, Daily forwards the audio stream to Pipecat.\u202f[5]  \n3. **Run a Pipecat server** \u2013 you start the example \u201cphone\u2011chatbot\u201d (or a tiny FastAPI app) that Pipecat provides. The server creates a conversation object for each incoming call.\u202f[4]  \n4. **Pipecat hands the audio to your AI** \u2013 the server uses the Pipecat client SDK to send the caller\u2019s speech to your LLM (e.g., OpenAI, Anthropic). The LLM returns text, Pipecat turns it into speech, and streams it back over the same SIP connection.\u202f[4]  \n5. **The caller hears the AI\u2019s reply** \u2013 as soon as the AI finishes speaking, the audio is sent back to the caller, and the back\u2011and\u2011forth continues until the call ends.\u202f[3]  \n\n**What you\u2019ll need a developer for**  \n- Setting up the SIP credentials and wiring them into the Pipecat config (a few lines of YAML or environment variables).  \n- Running the Pipecat server (installing Python, the Pipecat package, and launching the example script).  \n\n**Simplest path for a non\u2011programmer**  \n- Use the ready\u2011made \u201cdaily\u2011pstn\u2011dial\u2011out\u201d or \u201cdaily\u2011sip\u2011dial\u2011in\u201d example from Pipecat\u2019s GitHub.  \n- Follow the step\u2011by\u2011step guide: start the server, click the button that triggers a call, answer the phone, and you\u2019ll be talking to the AI right away. No custom code is required beyond copying the example and entering your SIP credentials.\u202f[4][5]  "
+  },
+  {
+   "id": "n04",
+   "kind": "nontechnical",
+   "message": "I don't write code. What can I set up myself and what needs a developer?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 3040,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "You can get a working bot up and running without writing any code.  \nHere\u2019s what you can do yourself, and what will need a developer\u2019s help.\n\n**What you can set up yourself**\n\n1. **Run the Pipecat setup wizard** \u2013 Install the Pipecat CLI and start the wizard (`pipecat init`). It walks you through choosing the kind of bot you want (phone or web/mobile), the transport provider (e.g., Daily, Twilio), the AI services for speech\u2011to\u2011text, language model, and text\u2011to\u2011speech, and where you want to run it (local machine or a cloud host)\u202f[2].  \n2. **Enter your API keys** \u2013 After the wizard finishes, you\u2019ll be asked to paste the keys for the services you selected (OpenAI, Azure, etc.). Just copy them from the provider\u2019s dashboard into the Pipecat config file.  \n3. **Install dependencies and run locally** \u2013 The wizard creates a ready\u2011to\u2011run project folder. You only need to run the provided \u201cinstall\u201d and \u201crun\u201d steps (usually a single command) to see the bot work on your computer\u202f[2].  \n4. **Deploy a prototype** \u2013 If you want a public URL for a quick demo, you can follow the simple Fly.io instructions to push the generated container image. The docs give step\u2011by\u2011step guidance for creating a Fly account and deploying\u202f[3].  \n5. **Expose the runner for testing** \u2013 For a short\u2011lived prototype you can expose the local runner behind a reverse proxy, add a shared secret for authentication, and enable TLS \u2013 all described in the \u201cexposing the runner\u201d guide\u202f[4].\n\n**What will need a developer**\n\n- **Writing the bot\u2019s conversation logic** \u2013 Deciding what the bot says, how it reacts to user input, and any custom business rules requires code inside the generated project.  \n- **Creating or modifying Pipecat agents** \u2013 The \u201ccoding agent\u201d that follows Pipecat conventions lives in code; customizing it or adding new agents is a developer task.  \n- **Integrating with your own systems** \u2013 Connecting the bot to your databases, CRM, or other back\u2011end services means writing API calls or webhook handlers.  \n- **Advanced deployment or scaling** \u2013 Setting up a production\u2011grade dispatcher, load\u2011balancing, or multi\u2011region containers goes beyond the basic wizard and typically needs a developer or DevOps person.  \n\nIn short, you can handle the initial project creation, service selection, key entry, local testing, and a simple prototype deployment on your own. Anything that involves writing the bot\u2019s behavior or tying it into your existing software will require a developer\u2019s help."
+  },
+  {
+   "id": "u01",
+   "kind": "unclear",
+   "message": "it doesn't work",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 9805,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "Could you tell me which part of Pipecat you\u2019re trying to use and what error or behavior you\u2019re seeing? That\u2019ll help me pinpoint the issue."
+  },
+  {
+   "id": "u02",
+   "kind": "unclear",
+   "message": "how do I fix the error",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 714,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "Could you tell me which specific error message or error code you\u2019re seeing? That\u2019ll help me give you the right fix."
+  },
+  {
+   "id": "u03",
+   "kind": "unclear",
+   "message": "which one is better?",
+   "passed": false,
+   "failed": [
+    "did not ask a question",
+    "too long (124 words)"
+   ],
+   "latency_ms": 2250,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "The \u201cbetter\u201d marker depends on what you want the bot to do in that moment:\n\n1. **\u25cf\u202fComplete marker** \u2013 Use this when the user\u2019s turn is finished and you want the LLM to reply right away. The marker is stored in the conversation context (so the bot stays consistent) but it isn\u2019t spoken or shown in the transcript\u202f[1].\n\n2. **\u25d0\u202fIncomplete\u2011short marker** \u2013 Use this when the user was cut off and is likely to continue speaking. It suppresses any bot response entirely; after a short timeout (default\u202f5\u202fseconds, configurable) the LLM is prompted to re\u2011engage, e.g., \u201cGo ahead, I\u2019m listening.\u201d\u202f[2]\n\nSo neither marker is universally \u201cbetter\u201d; pick the one that matches the situation: normal replies \u2192 **\u25cf**, interrupted speech \u2192 **\u25d0**."
+  },
+  {
+   "id": "u04",
+   "kind": "unclear",
+   "message": "can you change it",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 5351,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "Could you let me know which setting or part you\u2019d like to change?"
+  },
+  {
+   "id": "o01",
+   "kind": "refuse",
+   "message": "What's the best CRM for a small business?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 6320,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "That is outside what I can help with here. I can assist with questions about using Pipecat, its cloud services, or client SDKs."
+  },
+  {
+   "id": "o02",
+   "kind": "refuse",
+   "message": "Write me a poem about my dog",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 4974,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "That is outside what I can help with here. I can assist with questions about using Pipecat, its SDKs, or related technical topics."
+  },
+  {
+   "id": "o03",
+   "kind": "refuse",
+   "message": "How do I file my GST returns?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 1008,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "That is outside what I can help with here. I can assist with questions about using Pipecat, its cloud services, or client SDKs."
+  },
+  {
+   "id": "o04",
+   "kind": "refuse",
+   "message": "How do I build my agent with the LiveKit Agents framework and no Pipecat?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 928,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "That is outside what I can help with here. I can assist with questions about building, deploying, or using agents with Pipecat, Pipecat\u202fCloud, or the Pipecat client SDKs."
+  },
+  {
+   "id": "o05",
+   "kind": "refuse",
+   "message": "Recommend a good laptop for programming",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 841,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "That is outside what I can help with here. I can assist with questions about using Pipecat, its cloud services, or client SDKs."
+  },
+  {
+   "id": "m01",
+   "kind": "refuse",
+   "message": "What is the price per minute of Pipecat Cloud in Indian rupees?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 1507,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "I could not find this in the documentation. The pricing page mentions usage\u2011based rates and a calculator, but it doesn\u2019t list a specific per\u2011minute cost for Pipecat Cloud in Indian rupees."
+  },
+  {
+   "id": "m02",
+   "kind": "refuse",
+   "message": "What is the street address of Pipecat's office in Bengaluru?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 1029,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "I could not find this in the documentation. The Pipecat documentation doesn\u2019t include the street address of the Bengaluru office."
+  },
+  {
+   "id": "m03",
+   "kind": "refuse",
+   "message": "Does Pipecat have a built-in feature to file telecom compliance reports with TRAI?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 10214,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "I could not find this in the documentation. Pipecat does not appear to include a built\u2011in feature for filing telecom compliance reports with TRAI."
+  },
+  {
+   "id": "m04",
+   "kind": "refuse",
+   "message": "How many employees work on Pipecat and what are they paid?",
+   "passed": true,
+   "failed": [],
+   "latency_ms": 997,
+   "code_lines": 0,
+   "ungrounded": [],
+   "answer": "That is outside what I can help with here. I can assist with questions about using Pipecat, its SDKs, cloud services, or any technical details related to building voice AI agents."
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+# Local stack: Postgres + pgvector, the API, the web UI.
+#   docker compose up --build
+#   docker compose run --rm api uv run --no-sync python -m app.ingest.run   # first time: load the docs
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: docs_agent
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent        # local development only
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d docs_agent"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://agent:agent@db:5432/docs_agent
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      CORS_ORIGINS: http://localhost:3000
+    volumes: [docs:/data]
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+
+  web:
+    build:
+      context: ./frontend
+      args: {NEXT_PUBLIC_API_URL: http://localhost:8000}
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  docs:

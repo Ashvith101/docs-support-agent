@@ -1,0 +1,60 @@
+{"id": "q001", "question": "How do I connect a Plivo phone number to my bot over a websocket?", "gold_paths": ["pipecat/telephony/plivo-websockets", "pipecat-cloud/guides/telephony/plivo-websocket"]}
+{"id": "q002", "question": "my bot keeps talking when the caller starts speaking, how do I let the user cut in", "gold_paths": ["pipecat/fundamentals/interruptions", "pipecat/learn/speech-input"]}
+{"id": "q003", "question": "How can I tell if an outbound call reached an answering machine instead of a person?", "gold_paths": ["pipecat/fundamentals/voicemail"]}
+{"id": "q004", "question": "save the full text of what the user and the bot said after the call ends", "gold_paths": ["pipecat/fundamentals/saving-transcripts"]}
+{"id": "q005", "question": "How do I record the audio of a conversation?", "gold_paths": ["pipecat/fundamentals/recording-audio"]}
+{"id": "q006", "question": "the user went silent for a long time, how do I detect that and prompt them", "gold_paths": ["pipecat/fundamentals/detecting-user-idle"]}
+{"id": "q007", "question": "How do I measure time to first byte and token usage for each service?", "gold_paths": ["pipecat/fundamentals/metrics"]}
+{"id": "q008", "question": "How do I write my own processor that sits in the pipeline and handles frames?", "gold_paths": ["pipecat/fundamentals/custom-frame-processor"]}
+{"id": "q009", "question": "the conversation history gets too long, can it be compressed automatically", "gold_paths": ["pipecat/fundamentals/context-summarization", "pipecat/learn/context-management"]}
+{"id": "q010", "question": "How do I stop the bot from listening to the user while it is saying the greeting?", "gold_paths": ["pipecat/fundamentals/user-input-muting"]}
+{"id": "q011", "question": "my speech to text is slow, which settings reduce the delay before the bot answers", "gold_paths": ["pipecat/fundamentals/stt-latency-tuning"]}
+{"id": "q012", "question": "How can a bot press keypad digits to get through a phone menu?", "gold_paths": ["pipecat/fundamentals/ivr"]}
+{"id": "q013", "question": "what should happen when the LLM provider returns an error in the middle of a call", "gold_paths": ["pipecat/fundamentals/error-handling"]}
+{"id": "q014", "question": "How do I let the LLM call my own Python function, for example to look up an order?", "gold_paths": ["pipecat/learn/function-calling"]}
+{"id": "q015", "question": "How do I end the pipeline cleanly when the call is finished?", "gold_paths": ["pipecat/learn/pipeline-termination"]}
+{"id": "q016", "question": "what is a frame and how does data move between processors", "gold_paths": ["pipecat/learn/pipeline"]}
+{"id": "q017", "question": "How does the bot decide the user has finished their sentence?", "gold_paths": ["pipecat/learn/speech-input", "api-reference/server/utilities/turn-detection", "api-reference/server/utilities/turn-management"]}
+{"id": "q018", "question": "hand the conversation from one agent to another specialised agent", "gold_paths": ["pipecat/learn/agent-handoff"]}
+{"id": "q019", "question": "How do I run the bot on my own laptop for development?", "gold_paths": ["pipecat/deployment/running-bots-locally", "pipecat/get-started/quickstart"]}
+{"id": "q020", "question": "What do I need to think about before putting a phone bot in production?", "gold_paths": ["pipecat/deployment/telephony-in-production", "pipecat/deployment/running-bots-in-production"]}
+{"id": "q021", "question": "deploy a pipecat bot on Fly machines", "gold_paths": ["pipecat/deployment/platforms/fly"]}
+{"id": "q022", "question": "How do I deploy on Modal?", "gold_paths": ["pipecat/deployment/platforms/modal"]}
+{"id": "q023", "question": "What breaks when I upgrade to version 1.0?", "gold_paths": ["pipecat/migration/migration-1.0"]}
+{"id": "q024", "question": "How do I build a structured conversation with steps, like collecting a name and then a date?", "gold_paths": ["pipecat/flows/introduction", "pipecat/flows/quickstart", "pipecat/flows/nodes-and-messages"]}
+{"id": "q025", "question": "in Flows, how do I keep data between nodes", "gold_paths": ["pipecat/flows/state-management"]}
+{"id": "q026", "question": "How do I control what happens to the message history when a flow moves to a new node?", "gold_paths": ["pipecat/flows/context-strategies"]}
+{"id": "q027", "question": "How do I test my voice agent with a simulated caller?", "gold_paths": ["pipecat/evals/simulated-scenarios", "pipecat/evals/overview", "pipecat/evals/quickstart"]}
+{"id": "q028", "question": "write a fixed test script where the tester says exact lines to the bot", "gold_paths": ["pipecat/evals/scripted-scenarios"]}
+{"id": "q029", "question": "How do I receive a phone call through Twilio media streams?", "gold_paths": ["pipecat/telephony/twilio-websockets", "pipecat-cloud/guides/telephony/twilio-websocket"]}
+{"id": "q030", "question": "connect an Exotel number to the agent", "gold_paths": ["pipecat/telephony/exotel-websockets", "pipecat-cloud/guides/telephony/exotel-websocket"]}
+{"id": "q031", "question": "How do I dial in to a bot over SIP using Daily?", "gold_paths": ["pipecat/telephony/daily-sip", "pipecat/telephony/daily-sip-trunk", "pipecat/telephony/twilio-daily-sip"]}
+{"id": "q032", "question": "How do I make the bot call out to a phone number on Pipecat Cloud?", "gold_paths": ["pipecat-cloud/guides/telephony/daily-dial-out", "pipecat/telephony/daily-pstn"]}
+{"id": "q033", "question": "How do I store an API key so my deployed agent can read it?", "gold_paths": ["pipecat-cloud/fundamentals/secrets", "api-reference/cli/cloud", "pipecat-cloud/enterprise/secrets"]}
+{"id": "q034", "question": "my deployed agent is slow to start a session, how do I keep instances warm", "gold_paths": ["pipecat-cloud/fundamentals/scaling", "pipecat-cloud/guides/capacity-planning"]}
+{"id": "q035", "question": "How many agent instances do I need for 200 concurrent calls?", "gold_paths": ["pipecat-cloud/guides/capacity-planning", "pipecat-cloud/fundamentals/scaling", "pipecat-cloud/enterprise/sizing"]}
+{"id": "q036", "question": "Where can I see the logs of a deployed agent?", "gold_paths": ["pipecat-cloud/fundamentals/logging", "pipecat-cloud/enterprise/logs", "api-reference/cli/cloud"]}
+{"id": "q037", "question": "deploy automatically when I push to main using a GitHub workflow", "gold_paths": ["pipecat-cloud/guides/ci-with-github-actions", "pipecat-cloud/guides/deploy-from-github"]}
+{"id": "q038", "question": "How do I pull my agent image from Amazon's container registry?", "gold_paths": ["pipecat-cloud/guides/container-registries/aws-ecr"]}
+{"id": "q039", "question": "Is the hosted platform suitable for patient health data?", "gold_paths": ["pipecat-cloud/security/hipaa", "pipecat-cloud/security/security-and-compliance"]}
+{"id": "q040", "question": "Which regions can I deploy my agent in?", "gold_paths": ["pipecat-cloud/guides/regions"]}
+{"id": "q041", "question": "get notified by HTTP callback when a session starts or ends", "gold_paths": ["pipecat-cloud/guides/webhooks", "pipecat-cloud/guides/webhook-events"]}
+{"id": "q042", "question": "How do I send metrics and traces to Datadog?", "gold_paths": ["pipecat-cloud/guides/using-datadog"]}
+{"id": "q043", "question": "remove background noise from the caller's audio", "gold_paths": ["pipecat/features/krisp-viva", "pipecat-cloud/guides/krisp-viva", "api-reference/server/services/audio-filters"]}
+{"id": "q044", "question": "How do I take calls on a WhatsApp business number?", "gold_paths": ["pipecat/features/whatsapp", "pipecat-cloud/guides/whatsapp"]}
+{"id": "q045", "question": "How do I use ElevenLabs for the bot's voice?", "gold_paths": ["api-reference/server/services/tts/elevenlabs"]}
+{"id": "q046", "question": "configure Deepgram for transcription", "gold_paths": ["api-reference/server/services/stt/deepgram"]}
+{"id": "q047", "question": "How do I use Cartesia text to speech?", "gold_paths": ["api-reference/server/services/tts/cartesia"]}
+{"id": "q048", "question": "use Groq as the language model", "gold_paths": ["api-reference/server/services/llm/groq"]}
+{"id": "q049", "question": "How do I set up AssemblyAI streaming transcription?", "gold_paths": ["api-reference/server/services/stt/assemblyai"]}
+{"id": "q050", "question": "How do I use Anthropic Claude as the LLM?", "gold_paths": ["api-reference/server/services/llm/anthropic"]}
+{"id": "q051", "question": "speech to speech with the OpenAI realtime API", "gold_paths": ["api-reference/server/services/s2s/openai", "pipecat/features/openai-audio-models-and-apis"]}
+{"id": "q052", "question": "How do I use Gemini Live for a voice-to-voice bot?", "gold_paths": ["pipecat/features/gemini-live", "api-reference/server/services/s2s/gemini"]}
+{"id": "q053", "question": "which voice activity detector should I use and how do I configure it", "gold_paths": ["api-reference/server/services/vad", "pipecat/learn/speech-input"]}
+{"id": "q054", "question": "How do I build a web page in React that talks to my bot?", "gold_paths": ["client/get-started/quickstart", "api-reference/client/react", "client/guides/building-a-voice-ui", "client/introduction"]}
+{"id": "q055", "question": "WebRTC or WebSocket, which should my browser client use to connect?", "gold_paths": ["client/concepts/choosing-a-transport", "pipecat/learn/transports"]}
+{"id": "q056", "question": "How do I send a custom message from the browser client to the bot?", "gold_paths": ["client/guides/custom-messaging"]}
+{"id": "q057", "question": "How do I get long-term memory across sessions for a user?", "gold_paths": ["api-reference/server/services/memory"]}
+{"id": "q058", "question": "What is the RTVI standard?", "gold_paths": ["api-reference/standards/rtvi", "api-reference/client"]}
+{"id": "q059", "question": "How do I authenticate a websocket connection to my deployed agent?", "gold_paths": ["pipecat-cloud/guides/websocket-authentication", "pipecat-cloud/guides/generic-websocket"]}
+{"id": "q060", "question": "start a session on the hosted platform through the REST API", "gold_paths": ["pipecat-cloud/fundamentals/active-sessions", "pipecat-cloud/guides/session-api", "api-reference/pipecat-cloud/rest-reference"]}

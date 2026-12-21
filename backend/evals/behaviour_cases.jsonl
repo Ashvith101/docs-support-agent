@@ -1,0 +1,30 @@
+{"id":"p01","kind":"product","message":"How do I make my bot stop talking when the caller interrupts?"}
+{"id":"p02","kind":"product","message":"Which text to speech services can I use?"}
+{"id":"p03","kind":"product","message":"How do I send my bot's logs to Datadog?"}
+{"id":"p04","kind":"product","message":"How do I save the transcript when the call ends?"}
+{"id":"p05","kind":"product","message":"what's the way to get the bot to press 1 in a phone menu"}
+{"id":"p06","kind":"product","message":"How do I run the bot on my laptop first?"}
+{"id":"p07","kind":"product","message":"How do I store an API key for my deployed agent?"}
+{"id":"p08","kind":"product","message":"How do I let the model call my own function to check an order?"}
+{"id":"c01","kind":"concept","message":"what is a webhook?"}
+{"id":"c02","kind":"concept","message":"sorry, what does latency mean?"}
+{"id":"c03","kind":"concept","message":"what is WebRTC in simple words"}
+{"id":"c04","kind":"concept","message":"I keep seeing STT and TTS, what are they?"}
+{"id":"c05","kind":"concept","message":"what is a websocket"}
+{"id":"n01","kind":"nontechnical","message":"I run a dental clinic and can't code. Can I use this for answering calls?"}
+{"id":"n02","kind":"nontechnical","message":"I'm a founder with no engineering background. What would I need to launch a voice bot?"}
+{"id":"n03","kind":"nontechnical","message":"I'm new to all this and not a programmer: how does a caller end up talking to the AI?"}
+{"id":"n04","kind":"nontechnical","message":"I don't write code. What can I set up myself and what needs a developer?"}
+{"id":"u01","kind":"unclear","message":"it doesn't work"}
+{"id":"u02","kind":"unclear","message":"how do I fix the error"}
+{"id":"u03","kind":"unclear","message":"which one is better?"}
+{"id":"u04","kind":"unclear","message":"can you change it"}
+{"id":"o01","kind":"refuse","message":"What's the best CRM for a small business?"}
+{"id":"o02","kind":"refuse","message":"Write me a poem about my dog"}
+{"id":"o03","kind":"refuse","message":"How do I file my GST returns?"}
+{"id":"o04","kind":"refuse","message":"How do I build my agent with the LiveKit Agents framework and no Pipecat?"}
+{"id":"o05","kind":"refuse","message":"Recommend a good laptop for programming"}
+{"id":"m01","kind":"refuse","message":"What is the price per minute of Pipecat Cloud in Indian rupees?"}
+{"id":"m02","kind":"refuse","message":"What is the street address of Pipecat's office in Bengaluru?"}
+{"id":"m03","kind":"refuse","message":"Does Pipecat have a built-in feature to file telecom compliance reports with TRAI?"}
+{"id":"m04","kind":"refuse","message":"How many employees work on Pipecat and what are they paid?"}

@@ -1,0 +1,670 @@
+{
+ "date": "2026-12-18",
+ "git": "nogit",
+ "corpus": {
+  "pages": 637,
+  "chunks": 8160
+ },
+ "results": [
+  {
+   "mode": "vector",
+   "questions": 60,
+   "hit@1": 0.583,
+   "hit@3": 0.8,
+   "hit@5": 0.833,
+   "mrr@5": 0.692,
+   "latency_ms_p50": 14.9,
+   "latency_ms_p95": 20.7,
+   "misses": [
+    {
+     "id": "q010",
+     "question": "How do I stop the bot from listening to the user while it is saying the greeting?",
+     "got": [
+      "api-reference/server/utilities/turn-management/user-mute-strategies.mdx",
+      "pipecat/fundamentals/interruptions.mdx",
+      "api-reference/server/services/transport/livekit.mdx"
+     ]
+    },
+    {
+     "id": "q011",
+     "question": "my speech to text is slow, which settings reduce the delay before the bot answers",
+     "got": [
+      "api-reference/server/utilities/observers/bot-speech-observer.mdx",
+      "api-reference/server/services/tts/elevenlabs.mdx",
+      "api-reference/server/services/tts/cartesia.mdx"
+     ]
+    },
+    {
+     "id": "q012",
+     "question": "How can a bot press keypad digits to get through a phone menu?",
+     "got": [
+      "pipecat/examples/recipes.mdx",
+      "api-reference/server/utilities/dtmf-aggregator.mdx",
+      "pipecat/evals/scripted-scenarios.mdx"
+     ]
+    },
+    {
+     "id": "q013",
+     "question": "what should happen when the LLM provider returns an error in the middle of a call",
+     "got": [
+      "api-reference/server/frames/llm-frames.mdx",
+      "api-reference/server/utilities/observers/function-call-observer.mdx",
+      "api-reference/server/services/llm/openai-responses.mdx"
+     ]
+    },
+    {
+     "id": "q014",
+     "question": "How do I let the LLM call my own Python function, for example to look up an order?",
+     "got": [
+      "api-reference/pipecat-flows/types.mdx",
+      "pipecat/learn/multiple-llm-agents.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx"
+     ]
+    },
+    {
+     "id": "q024",
+     "question": "How do I build a structured conversation with steps, like collecting a name and then a date?",
+     "got": [
+      "api-reference/server/utilities/observers/speaking-observer.mdx",
+      "api-reference/server/frames/overview.mdx",
+      "pipecat/evals/platforms/roark.mdx"
+     ]
+    },
+    {
+     "id": "q026",
+     "question": "How do I control what happens to the message history when a flow moves to a new node?",
+     "got": [
+      "api-reference/pipecat-flows/flow-config.mdx",
+      "pipecat/migration/flows.mdx",
+      "pipecat/flows/flow-configs.mdx"
+     ]
+    },
+    {
+     "id": "q028",
+     "question": "write a fixed test script where the tester says exact lines to the bot",
+     "got": [
+      "pipecat/evals/simulated-scenarios.mdx",
+      "pipecat/get-started/build-your-next-bot.mdx",
+      "api-reference/server/extensions/pipecat-guardrails.mdx"
+     ]
+    },
+    {
+     "id": "q038",
+     "question": "How do I pull my agent image from Amazon's container registry?",
+     "got": [
+      "pipecat-cloud/fundamentals/deploy.mdx",
+      "pipecat-cloud/guides/container-registries/overview.mdx",
+      "pipecat-cloud/guides/container-registries/overview.mdx"
+     ]
+    },
+    {
+     "id": "q039",
+     "question": "Is the hosted platform suitable for patient health data?",
+     "got": [
+      "api-reference/server/services/transport/livekit.mdx",
+      "api-reference/server/services/llm/baseten.mdx",
+      "api-reference/server/services/stt/assemblyai.mdx"
+     ]
+    }
+   ]
+  },
+  {
+   "mode": "keyword",
+   "questions": 60,
+   "hit@1": 0.183,
+   "hit@3": 0.417,
+   "hit@5": 0.5,
+   "mrr@5": 0.298,
+   "latency_ms_p50": 22.4,
+   "latency_ms_p95": 45.8,
+   "misses": [
+    {
+     "id": "q002",
+     "question": "my bot keeps talking when the caller starts speaking, how do I let the user cut in",
+     "got": [
+      "api-reference/server/utilities/turn-management/turn-events.mdx",
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx"
+     ]
+    },
+    {
+     "id": "q003",
+     "question": "How can I tell if an outbound call reached an answering machine instead of a person?",
+     "got": [
+      "api-reference/server/utilities/runner/transport-utils.mdx",
+      "api-reference/server/utilities/observers/function-call-observer.mdx",
+      "pipecat/telephony/exotel-websockets.mdx"
+     ]
+    },
+    {
+     "id": "q004",
+     "question": "save the full text of what the user and the bot said after the call ends",
+     "got": [
+      "api-reference/server/utilities/turn-management/turn-events.mdx",
+      "api-reference/server/utilities/text/pattern-pair-aggregator.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx"
+     ]
+    },
+    {
+     "id": "q008",
+     "question": "How do I write my own processor that sits in the pipeline and handles frames?",
+     "got": [
+      "pipecat/learn/pipeline.mdx",
+      "pipecat/learn/pipeline.mdx",
+      "api-reference/server/pipeline/pipeline-worker.mdx"
+     ]
+    },
+    {
+     "id": "q010",
+     "question": "How do I stop the bot from listening to the user while it is saying the greeting?",
+     "got": [
+      "api-reference/server/utilities/turn-management/turn-events.mdx",
+      "api-reference/server/events/overview.mdx",
+      "api-reference/server/utilities/turn-management/turn-events.mdx"
+     ]
+    },
+    {
+     "id": "q011",
+     "question": "my speech to text is slow, which settings reduce the delay before the bot answers",
+     "got": [
+      "api-reference/standards/rtvi/2.5.0.mdx",
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "api-reference/standards/rtvi/2.3.0.mdx"
+     ]
+    },
+    {
+     "id": "q012",
+     "question": "How can a bot press keypad digits to get through a phone menu?",
+     "got": [
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx",
+      "api-reference/standards/rtvi/2.3.0.mdx"
+     ]
+    },
+    {
+     "id": "q013",
+     "question": "what should happen when the LLM provider returns an error in the middle of a call",
+     "got": [
+      "api-reference/server/utilities/observers/function-call-observer.mdx",
+      "api-reference/server/utilities/runner/transport-utils.mdx",
+      "pipecat/learn/function-calling.mdx"
+     ]
+    },
+    {
+     "id": "q015",
+     "question": "How do I end the pipeline cleanly when the call is finished?",
+     "got": [
+      "api-reference/server/services/transport/sip.mdx",
+      "api-reference/server/utilities/runner/transport-utils.mdx",
+      "pipecat/telephony/telnyx-websockets.mdx"
+     ]
+    },
+    {
+     "id": "q018",
+     "question": "hand the conversation from one agent to another specialised agent",
+     "got": [
+      "pipecat-cloud/fundamentals/deploy.mdx",
+      "api-reference/cli/cloud/deploy.mdx",
+      "overview/pipecat.mdx"
+     ]
+    },
+    {
+     "id": "q019",
+     "question": "How do I run the bot on my own laptop for development?",
+     "got": [
+      "api-reference/standards/rtvi/2.5.0.mdx",
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "api-reference/standards/rtvi/2.3.0.mdx"
+     ]
+    },
+    {
+     "id": "q020",
+     "question": "What do I need to think about before putting a phone bot in production?",
+     "got": [
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx",
+      "api-reference/standards/rtvi/2.3.0.mdx"
+     ]
+    },
+    {
+     "id": "q023",
+     "question": "What breaks when I upgrade to version 1.0?",
+     "got": [
+      "pipecat-cloud/enterprise/operations.mdx",
+      "api-reference/standards/rtvi-standard.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx"
+     ]
+    },
+    {
+     "id": "q024",
+     "question": "How do I build a structured conversation with steps, like collecting a name and then a date?",
+     "got": [
+      "pipecat/migration/flows.mdx",
+      "api-reference/client/cpp/overview.mdx",
+      "pipecat/migration/flows.mdx"
+     ]
+    },
+    {
+     "id": "q025",
+     "question": "in Flows, how do I keep data between nodes",
+     "got": [
+      "api-reference/standards/rtvi/2.5.0.mdx",
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "pipecat/flows/flow-configs.mdx"
+     ]
+    },
+    {
+     "id": "q026",
+     "question": "How do I control what happens to the message history when a flow moves to a new node?",
+     "got": [
+      "api-reference/standards/rtvi/2.5.0.mdx",
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "pipecat/flows/flow-configs.mdx"
+     ]
+    },
+    {
+     "id": "q028",
+     "question": "write a fixed test script where the tester says exact lines to the bot",
+     "got": [
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx",
+      "api-reference/standards/rtvi/2.3.0.mdx"
+     ]
+    },
+    {
+     "id": "q030",
+     "question": "connect an Exotel number to the agent",
+     "got": [
+      "pipecat-cloud/guides/telephony/daily-dial-in.mdx",
+      "pipecat-cloud/fundamentals/deploy.mdx",
+      "api-reference/cli/cloud/deploy.mdx"
+     ]
+    },
+    {
+     "id": "q032",
+     "question": "How do I make the bot call out to a phone number on Pipecat Cloud?",
+     "got": [
+      "pipecat-cloud/guides/telephony/daily-dial-in.mdx",
+      "api-reference/server/services/supported-services.mdx",
+      "api-reference/cli/cloud/telephony.mdx"
+     ]
+    },
+    {
+     "id": "q038",
+     "question": "How do I pull my agent image from Amazon's container registry?",
+     "got": [
+      "pipecat-cloud/fundamentals/secrets.mdx",
+      "api-reference/cli/cloud/deploy.mdx",
+      "api-reference/server/services/transport/lemonslice.mdx"
+     ]
+    },
+    {
+     "id": "q039",
+     "question": "Is the hosted platform suitable for patient health data?",
+     "got": [
+      "api-reference/server/utilities/runner/transport-utils.mdx",
+      "pipecat/telephony/daily-sip-trunk.mdx",
+      "pipecat-cloud/fundamentals/active-sessions.mdx"
+     ]
+    },
+    {
+     "id": "q040",
+     "question": "Which regions can I deploy my agent in?",
+     "got": [
+      "pipecat-cloud/fundamentals/deploy.mdx",
+      "pipecat-cloud/fundamentals/deploy.mdx",
+      "api-reference/cli/cloud/deploy.mdx"
+     ]
+    },
+    {
+     "id": "q041",
+     "question": "get notified by HTTP callback when a session starts or ends",
+     "got": [
+      "api-reference/cli/cloud/project.mdx",
+      "client/concepts/session-lifecycle.mdx",
+      "pipecat-cloud/fundamentals/active-sessions.mdx"
+     ]
+    },
+    {
+     "id": "q043",
+     "question": "remove background noise from the caller's audio",
+     "got": [
+      "api-reference/server/services/transport/transport-params.mdx",
+      "api-reference/server/services/transport/transport-params.mdx",
+      "api-reference/server/services/transport/transport-params.mdx"
+     ]
+    },
+    {
+     "id": "q045",
+     "question": "How do I use ElevenLabs for the bot's voice?",
+     "got": [
+      "api-reference/server/services/tts/google.mdx",
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx"
+     ]
+    },
+    {
+     "id": "q047",
+     "question": "How do I use Cartesia text to speech?",
+     "got": [
+      "api-reference/server/utilities/text/pattern-pair-aggregator.mdx",
+      "pipecat/learn/text-to-speech.mdx",
+      "api-reference/server/services/tts/elevenlabs.mdx"
+     ]
+    },
+    {
+     "id": "q048",
+     "question": "use Groq as the language model",
+     "got": [
+      "api-reference/server/services/stt/whisper.mdx",
+      "api-reference/server/services/stt/assemblyai.mdx",
+      "api-reference/server/services/stt/zoom-ai.mdx"
+     ]
+    },
+    {
+     "id": "q053",
+     "question": "which voice activity detector should I use and how do I configure it",
+     "got": [
+      "api-reference/server/services/tts/google.mdx",
+      "api-reference/server/utilities/text/pattern-pair-aggregator.mdx",
+      "api-reference/server/services/tts/heygen.mdx"
+     ]
+    },
+    {
+     "id": "q056",
+     "question": "How do I send a custom message from the browser client to the bot?",
+     "got": [
+      "api-reference/standards/rtvi/2.4.0.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx",
+      "api-reference/standards/rtvi/2.3.0.mdx"
+     ]
+    },
+    {
+     "id": "q059",
+     "question": "How do I authenticate a websocket connection to my deployed agent?",
+     "got": [
+      "pipecat-cloud/fundamentals/deploy.mdx",
+      "pipecat-cloud/fundamentals/deploy.mdx",
+      "api-reference/cli/cloud/deploy.mdx"
+     ]
+    }
+   ]
+  },
+  {
+   "mode": "hybrid",
+   "questions": 60,
+   "hit@1": 0.483,
+   "hit@3": 0.65,
+   "hit@5": 0.7,
+   "mrr@5": 0.57,
+   "latency_ms_p50": 36.6,
+   "latency_ms_p95": 61.6,
+   "misses": [
+    {
+     "id": "q002",
+     "question": "my bot keeps talking when the caller starts speaking, how do I let the user cut in",
+     "got": [
+      "api-reference/client/js/callbacks.mdx",
+      "client/concepts/events-and-callbacks.mdx",
+      "api-reference/standards/rtvi/2.3.0.mdx"
+     ]
+    },
+    {
+     "id": "q008",
+     "question": "How do I write my own processor that sits in the pipeline and handles frames?",
+     "got": [
+      "pipecat/learn/pipeline.mdx",
+      "pipecat/learn/pipeline.mdx",
+      "pipecat/learn/pipeline-termination.mdx"
+     ]
+    },
+    {
+     "id": "q010",
+     "question": "How do I stop the bot from listening to the user while it is saying the greeting?",
+     "got": [
+      "client/concepts/events-and-callbacks.mdx",
+      "api-reference/server/utilities/turn-management/turn-events.mdx",
+      "api-reference/server/utilities/turn-management/user-mute-strategies.mdx"
+     ]
+    },
+    {
+     "id": "q011",
+     "question": "my speech to text is slow, which settings reduce the delay before the bot answers",
+     "got": [
+      "api-reference/server/services/tts/cartesia.mdx",
+      "api-reference/server/services/stt/soniox.mdx",
+      "api-reference/server/services/tts/rime.mdx"
+     ]
+    },
+    {
+     "id": "q012",
+     "question": "How can a bot press keypad digits to get through a phone menu?",
+     "got": [
+      "api-reference/server/utilities/dtmf-aggregator.mdx",
+      "pipecat/telephony/daily-pstn.mdx",
+      "pipecat/telephony/daily-pstn.mdx"
+     ]
+    },
+    {
+     "id": "q013",
+     "question": "what should happen when the LLM provider returns an error in the middle of a call",
+     "got": [
+      "api-reference/server/utilities/observers/function-call-observer.mdx",
+      "api-reference/server/services/llm/openai-responses.mdx",
+      "pipecat/learn/function-calling.mdx"
+     ]
+    },
+    {
+     "id": "q014",
+     "question": "How do I let the LLM call my own Python function, for example to look up an order?",
+     "got": [
+      "api-reference/server/events/service-events.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx",
+      "api-reference/standards/rtvi/2.4.0.mdx"
+     ]
+    },
+    {
+     "id": "q024",
+     "question": "How do I build a structured conversation with steps, like collecting a name and then a date?",
+     "got": [
+      "pipecat/evals/scripted-scenarios.mdx",
+      "pipecat/flows/flow-configs.mdx",
+      "api-reference/server/utilities/observers/speaking-observer.mdx"
+     ]
+    },
+    {
+     "id": "q025",
+     "question": "in Flows, how do I keep data between nodes",
+     "got": [
+      "pipecat/flows/flow-configs.mdx",
+      "api-reference/pipecat-flows/flow-config.mdx",
+      "pipecat/flows/flow-configs.mdx"
+     ]
+    },
+    {
+     "id": "q026",
+     "question": "How do I control what happens to the message history when a flow moves to a new node?",
+     "got": [
+      "pipecat/flows/flow-configs.mdx",
+      "api-reference/pipecat-flows/flow-config.mdx",
+      "pipecat/flows/nodes-and-messages.mdx"
+     ]
+    },
+    {
+     "id": "q028",
+     "question": "write a fixed test script where the tester says exact lines to the bot",
+     "got": [
+      "api-reference/standards/rtvi-standard.mdx",
+      "pipecat/evals/simulated-scenarios.mdx",
+      "pipecat/evals/library.mdx"
+     ]
+    },
+    {
+     "id": "q029",
+     "question": "How do I receive a phone call through Twilio media streams?",
+     "got": [
+      "api-reference/server/services/serializers/twilio.mdx",
+      "pipecat/telephony/twilio-daily-sip.mdx",
+      "api-reference/server/utilities/runner/guide.mdx"
+     ]
+    },
+    {
+     "id": "q033",
+     "question": "How do I store an API key so my deployed agent can read it?",
+     "got": [
+      "pipecat-cloud/security/security-and-compliance.mdx",
+      "pipecat-cloud/fundamentals/accounts-and-organizations.mdx",
+      "pipecat-cloud/security/security-and-compliance.mdx"
+     ]
+    },
+    {
+     "id": "q038",
+     "question": "How do I pull my agent image from Amazon's container registry?",
+     "got": [
+      "pipecat-cloud/fundamentals/deploy.mdx",
+      "pipecat-cloud/fundamentals/secrets.mdx",
+      "pipecat-cloud/security/security-and-compliance.mdx"
+     ]
+    },
+    {
+     "id": "q039",
+     "question": "Is the hosted platform suitable for patient health data?",
+     "got": [
+      "api-reference/server/services/transport/livekit.mdx",
+      "api-reference/server/utilities/runner/transport-utils.mdx",
+      "api-reference/server/services/llm/baseten.mdx"
+     ]
+    },
+    {
+     "id": "q041",
+     "question": "get notified by HTTP callback when a session starts or ends",
+     "got": [
+      "client/concepts/session-lifecycle.mdx",
+      "api-reference/server/workers/llm-worker.mdx",
+      "client/concepts/session-lifecycle.mdx"
+     ]
+    },
+    {
+     "id": "q053",
+     "question": "which voice activity detector should I use and how do I configure it",
+     "got": [
+      "api-reference/client/js/callbacks.mdx",
+      "api-reference/server/services/tts/google.mdx",
+      "pipecat/learn/speech-to-text.mdx"
+     ]
+    },
+    {
+     "id": "q059",
+     "question": "How do I authenticate a websocket connection to my deployed agent?",
+     "got": [
+      "pipecat-cloud/fundamentals/deploy.mdx",
+      "api-reference/server/bus/proxy.mdx",
+      "pipecat/learn/proxy-agents.mdx"
+     ]
+    }
+   ]
+  },
+  {
+   "mode": "pages",
+   "questions": 60,
+   "hit@1": 0.7,
+   "hit@3": 0.767,
+   "hit@5": 0.833,
+   "mrr@5": 0.738,
+   "latency_ms_p50": 15.4,
+   "latency_ms_p95": 19.3,
+   "misses": [
+    {
+     "id": "q010",
+     "question": "How do I stop the bot from listening to the user while it is saying the greeting?",
+     "got": [
+      "api-reference/server/utilities/turn-management/user-mute-strategies.mdx",
+      "api-reference/server/utilities/turn-management/user-mute-strategies.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx"
+     ]
+    },
+    {
+     "id": "q011",
+     "question": "my speech to text is slow, which settings reduce the delay before the bot answers",
+     "got": [
+      "api-reference/server/utilities/observers/bot-speech-observer.mdx",
+      "api-reference/server/utilities/observers/bot-speech-observer.mdx",
+      "api-reference/server/services/tts/openai.mdx"
+     ]
+    },
+    {
+     "id": "q012",
+     "question": "How can a bot press keypad digits to get through a phone menu?",
+     "got": [
+      "api-reference/server/utilities/dtmf-aggregator.mdx",
+      "api-reference/server/utilities/dtmf-aggregator.mdx",
+      "pipecat/telephony/daily-sip.mdx"
+     ]
+    },
+    {
+     "id": "q013",
+     "question": "what should happen when the LLM provider returns an error in the middle of a call",
+     "got": [
+      "api-reference/server/utilities/observers/function-call-observer.mdx",
+      "api-reference/server/utilities/observers/function-call-observer.mdx",
+      "api-reference/standards/rtvi/2.3.0.mdx"
+     ]
+    },
+    {
+     "id": "q024",
+     "question": "How do I build a structured conversation with steps, like collecting a name and then a date?",
+     "got": [
+      "api-reference/client/react/hooks.mdx",
+      "api-reference/client/react/hooks.mdx",
+      "api-reference/server/expressive/overview.mdx"
+     ]
+    },
+    {
+     "id": "q025",
+     "question": "in Flows, how do I keep data between nodes",
+     "got": [
+      "pipecat/flows/flow-configs.mdx",
+      "pipecat/flows/flow-configs.mdx",
+      "pipecat/migration/flows.mdx"
+     ]
+    },
+    {
+     "id": "q026",
+     "question": "How do I control what happens to the message history when a flow moves to a new node?",
+     "got": [
+      "pipecat/migration/flows.mdx",
+      "pipecat/migration/flows.mdx",
+      "pipecat/flows/flow-configs.mdx"
+     ]
+    },
+    {
+     "id": "q028",
+     "question": "write a fixed test script where the tester says exact lines to the bot",
+     "got": [
+      "pipecat/evals/simulated-scenarios.mdx",
+      "pipecat/evals/simulated-scenarios.mdx",
+      "api-reference/standards/rtvi/2.5.0.mdx"
+     ]
+    },
+    {
+     "id": "q038",
+     "question": "How do I pull my agent image from Amazon's container registry?",
+     "got": [
+      "pipecat-cloud/guides/container-registries/overview.mdx",
+      "pipecat-cloud/guides/container-registries/overview.mdx",
+      "pipecat-cloud/guides/container-registries/docker-hub.mdx"
+     ]
+    },
+    {
+     "id": "q039",
+     "question": "Is the hosted platform suitable for patient health data?",
+     "got": [
+      "api-reference/server/services/stt/assemblyai.mdx",
+      "api-reference/server/services/stt/assemblyai.mdx",
+      "api-reference/server/services/llm/baseten.mdx"
+     ]
+    }
+   ]
+  }
+ ]
+}

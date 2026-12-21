@@ -1,0 +1,15 @@
+# fetched docs and local state are never committed
+data/
+.env
+.env.local
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
+.DS_Store
+backend/evals/results/*.json
+!backend/evals/results/behaviour-*.json
+!backend/evals/results/baseline-*.json

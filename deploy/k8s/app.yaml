@@ -1,0 +1,138 @@
+# Kubernetes manifests for a local cluster (kind or minikube). See deploy/README.md.
+# Create the secret first:
+#   kubectl create namespace docs-agent
+#   kubectl -n docs-agent create secret generic docs-agent \
+#     --from-literal=GROQ_API_KEY=... --from-literal=POSTGRES_PASSWORD=...
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: docs-agent, namespace: docs-agent}
+data:
+  CHAT_MODEL: openai/gpt-oss-120b
+  CORS_ORIGINS: http://localhost:3000
+  DOCS_DIR: /data/docs
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: db, namespace: docs-agent}
+spec:
+  serviceName: db
+  replicas: 1
+  selector: {matchLabels: {app: db}}
+  template:
+    metadata: {labels: {app: db}}
+    spec:
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg17
+          ports: [{containerPort: 5432}]
+          env:
+            - {name: POSTGRES_DB, value: docs_agent}
+            - {name: POSTGRES_USER, value: agent}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: docs-agent, key: POSTGRES_PASSWORD}}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, agent, -d, docs_agent]}
+            periodSeconds: 5
+          volumeMounts: [{name: pgdata, mountPath: /var/lib/postgresql/data}]
+          resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {memory: 1Gi}}
+  volumeClaimTemplates:
+    - metadata: {name: pgdata}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 2Gi}}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: db, namespace: docs-agent}
+spec:
+  clusterIP: None
+  selector: {app: db}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api, namespace: docs-agent}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api}}
+    spec:
+      # Wait for Postgres before the API starts. Without this the API crashed and
+      # restarted about three times on a fresh cluster while the database booted.
+      initContainers:
+        - name: wait-for-db
+          image: pgvector/pgvector:pg17
+          command: [sh, -c, "until pg_isready -h db -p 5432 -U agent; do sleep 2; done"]
+      containers:
+        - name: api
+          image: docs-agent-api:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          envFrom: [{configMapRef: {name: docs-agent}}]
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: docs-agent, key: POSTGRES_PASSWORD}}
+            - {name: DATABASE_URL, value: "postgresql://agent:$(POSTGRES_PASSWORD)@db:5432/docs_agent"}
+            - name: GROQ_API_KEY
+              valueFrom: {secretKeyRef: {name: docs-agent, key: GROQ_API_KEY}}
+          readinessProbe: {httpGet: {path: /health, port: 8000}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /health, port: 8000}, initialDelaySeconds: 20, periodSeconds: 20}
+          resources: {requests: {cpu: 250m, memory: 768Mi}, limits: {memory: 1536Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: api, namespace: docs-agent}
+spec:
+  selector: {app: api}
+  ports: [{port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: docs-agent}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      containers:
+        - name: web
+          image: docs-agent-web:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 3000}]
+          readinessProbe: {httpGet: {path: /, port: 3000}, periodSeconds: 10}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 512Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web, namespace: docs-agent}
+spec:
+  selector: {app: web}
+  ports: [{port: 3000, targetPort: 3000}]
+---
+# Nightly: pull the docs repository and re-ingest changed pages, then rebuild the rollup.
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: ingest, namespace: docs-agent}
+spec:
+  schedule: "30 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: ingest
+              image: docs-agent-api:local
+              imagePullPolicy: IfNotPresent
+              command: [sh, -c, "uv run --no-sync python -m app.ingest.run && uv run --no-sync python -m app.analytics"]
+              envFrom: [{configMapRef: {name: docs-agent}}]
+              env:
+                - name: POSTGRES_PASSWORD
+                  valueFrom: {secretKeyRef: {name: docs-agent, key: POSTGRES_PASSWORD}}
+                - {name: DATABASE_URL, value: "postgresql://agent:$(POSTGRES_PASSWORD)@db:5432/docs_agent"}
+              volumeMounts: [{name: docs, mountPath: /data}]
+              resources: {requests: {cpu: 500m, memory: 1Gi}, limits: {memory: 2Gi}}
+          volumes: [{name: docs, emptyDir: {}}]
