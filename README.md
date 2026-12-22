@@ -46,7 +46,6 @@ Limits of these numbers: the questions and the labels were written by one person
 | Web UI | Runs locally; type-checks, lints and builds |
 | Docker images and Docker Compose | Built and run on 2026-12-18: three containers, ingest and search work inside them |
 | Kubernetes manifests | Applied to a local single-node cluster (OrbStack) on 2026-12-18: all pods ready, ingest job run from the CronJob |
-| GitHub Actions | **Written, not run yet** (runs on the first push) |
 
 ## Run it locally
 
