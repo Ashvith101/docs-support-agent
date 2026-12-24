@@ -57,6 +57,10 @@ class Settings(BaseSettings):
     chat_rate_per_min: int = 10
     search_rate_per_min: int = 60
 
+    # MCP server over HTTP: JSON object of sha256(key) -> scopes. Empty disables HTTP.
+    mcp_api_keys: str = ""
+    mcp_public_url: str = ""
+
     @property
     def llm_configured(self) -> bool:
         return bool(self.gemini_api_key if self.llm_provider == "gemini" else self.groq_api_key)

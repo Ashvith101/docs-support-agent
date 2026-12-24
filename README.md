@@ -41,7 +41,9 @@ Limits of these numbers: the questions and the labels were written by one person
 | Part | State |
 |---|---|
 | Ingestion, retrieval, evaluation | Run and measured (table above) |
-| Agent graph, tools, SQL guard, API | 37 automated tests pass, with a scripted model in place of the LLM |
+| Agent graph, tools, SQL guard, API | Automated tests pass, with a scripted model in place of the LLM |
+| MCP server (stdio and HTTP with API keys) | 12 automated tests; run over HTTP against the real index on 2026-12-24 (search works, a search-only key is refused analytics, no key gets 401) |
+| CI (GitHub Actions) | Lint, format, backend tests on Postgres + pgvector, frontend type-check, lint and build, Docker image builds |
 | Agent with a real LLM (Groq, `openai/gpt-oss-120b`) | Run by hand on a few questions: answers with citations, the SQL tool works. Answer quality is not measured |
 | Web UI | Runs locally; type-checks, lints and builds |
 | Docker images and Docker Compose | Built and run on 2026-12-18: three containers, ingest and search work inside them |
@@ -66,6 +68,32 @@ npm install && npm run dev          # http://localhost:3000
 ```
 
 Tests: `cd backend && createdb docs_agent_test && uv run pytest`. They use a separate database and a fake embedder; no model download, no API key, no network.
+
+## MCP server
+
+The agent's two tools are also served over the [Model Context Protocol](https://modelcontextprotocol.io), so any MCP client (Claude Desktop, an IDE, another agent) can search the docs and read the usage data without this app's UI.
+
+| Tool | Scope | What it does |
+|---|---|---|
+| `search_docs(query, top_k=5)` | `docs:search` | Best passages with page title, URL, section and score |
+| `query_analytics(sql)` | `analytics:read` | One validated read-only `SELECT` on the usage views (same guard as the agent) |
+
+Both tools are marked read-only. Two transports:
+
+```bash
+cd backend
+uv run python -m app.mcp_server                      # stdio, for a local client
+uv run python -m app.mcp_server hash-key "<a long random key>"
+MCP_API_KEYS='{"<hash>": ["docs:search"]}' uv run python -m app.mcp_server --http --port 8765   # http://127.0.0.1:8765/mcp
+```
+
+Over HTTP every request needs `Authorization: Bearer <key>`. Only SHA-256 hashes of the keys are configured, keys are compared in constant time, and each key carries scopes, so a key can be allowed to search but not to read usage data. The server refuses to start HTTP without keys. Over stdio the client starts the process itself, so it is trusted with both tools.
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{"mcpServers": {"pipecat-docs": {"command": "uv", "args": ["--directory", "/path/to/backend", "run", "python", "-m", "app.mcp_server"]}}}
+```
 
 ## Design notes
 
